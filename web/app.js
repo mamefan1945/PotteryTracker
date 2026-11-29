@@ -91,14 +91,14 @@
   }
   function card(r) {
     var c=categories[r.category], rel=related(r.id), photo=r.photos&&r.photos.length?r.photos[0]:'';
-    var image=photo?'<div class="record-image"><img src="'+photo+'" alt=""></div>':'<div class="record-image">'+c.icon+'</div>';
+    var image=photo?'<div class="record-image"><img src="'+photo+'" alt=""></div>':'<div class="record-image"><span class="material-symbols-outlined">'+c.icon+'</span></div>';
     var chips=rel.slice(0,4).map(function(x){return '<span class="chip">'+escapeHtml(x.title)+'</span>';}).join('');
     return '<article class="record-card" data-id="'+r.id+'">'+image+'<div class="record-body"><div class="record-topline"><span class="category-tag">'+c.label+'</span>'+(r.stage?'<span class="stage-tag">'+escapeHtml(r.stage)+'</span>':'')+'</div><h3>'+escapeHtml(r.title)+'</h3>'+(r.detail?'<p class="record-detail">'+escapeHtml(r.detail)+'</p>':'')+(r.notes?'<p class="record-notes">'+escapeHtml(r.notes)+'</p>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</div><div class="card-actions"><button class="small-button" data-action="view" data-id="'+r.id+'">View</button><button class="small-button" data-action="edit" data-id="'+r.id+'">Edit</button><button class="small-button" data-action="delete" data-id="'+r.id+'">Delete</button></div></article>';
   }
   function renderRecords() {
     var query=$('search-input').value.toLowerCase(), list=records.filter(function(r){return r.category===tab&&[r.title,r.detail,r.stage,r.notes].join(' ').toLowerCase().indexOf(query)!==-1;});
     $('result-count').textContent=list.length+' '+(list.length===1?'record':'records');
-    $('record-list').innerHTML=list.length?list.map(card).join(''):'<div class="empty-state"><div class="empty-icon">'+categories[tab].icon+'</div><h3>No '+categories[tab].label.toLowerCase()+' yet</h3><p>Start by adding your first '+categories[tab].singular+'.</p><button class="primary-button" data-action="add-current">＋ Add '+categories[tab].singular+'</button></div>';
+    $('record-list').innerHTML=list.length?list.map(card).join(''):'<div class="empty-state"><span class="empty-icon material-symbols-outlined">'+categories[tab].icon+'</span><h3>No '+categories[tab].label.toLowerCase()+' yet</h3><p>Start by adding your first '+categories[tab].singular+'.</p><button class="primary-button" data-action="add-current">＋ Add '+categories[tab].singular+'</button></div>';
   }
   function openRecord(id) {
     var r=records.filter(function(x){return x.id===id;})[0];if(!r)return;
