@@ -18,6 +18,7 @@
     <a class="brand" href="#" aria-label="Pottery Manager home"><span class="brand-mark">◒</span><span>Pottery Manager</span></a>
     <div class="top-actions">
       <span id="connection-state" class="connection"><i></i> Offline ready</span>
+      <button class="icon-button" id="about-button-top" title="About Pottery Manager" aria-label="About Pottery Manager">ⓘ</button>
       <button class="icon-button" id="backup-button" title="Backup and restore" aria-label="Backup and restore">⇧</button>
     </div>
   </header>
@@ -73,9 +74,14 @@
   </dialog>
   <dialog id="about-dialog" class="dialog compact-dialog">
     <div class="dialog-heading"><div><div class="eyebrow">ABOUT</div><h2>Pottery Manager</h2></div><button class="icon-button close-dialog" aria-label="Close">×</button></div>
-    <p class="dialog-copy">A pottery studio organizer for pieces, materials, firings, sales, and studio notes.</p>
-    <p class="hint">This web edition stores data locally in this browser. It does not automatically sync between devices. Use Backup & Restore to move data between devices.</p>
-    <p class="hint">Install: use your browser's Share or menu button and choose “Add to Home Screen”.</p>
+    <p class="dialog-copy">Pottery Manager helps organize pottery pieces, materials, kiln firings, sales, and studio notes.</p>
+    <div class="about-section"><strong>Web edition · Version 0.1.0</strong><p class="hint">Designed to work offline. Your records and photos are stored in this browser on this device. They are not automatically synchronized or uploaded.</p></div>
+    <div class="about-section"><strong>Back up your studio</strong><p class="hint">Use Backup &amp; Restore regularly. Store a copy somewhere separate from this device, such as iCloud Drive or Google Drive.</p></div>
+    <div class="about-section"><strong>Install the app</strong><p class="hint">On iPhone or iPad, open this site in Safari, tap Share, then Add to Home Screen. On Android, use Chrome's menu and choose Install app or Add to Home Screen.</p></div>
+    <div class="about-section"><strong>Feedback &amp; support</strong><p class="hint">Found a problem or have an idea to improve Pottery Manager? Submit it on GitHub. Please include your device and browser, what you expected, and what happened. Do not include private studio information.</p>
+      <div class="about-links"><a class="secondary-button" href="https://github.com/mamefan1945/PotteryTracker/issues/new?template=bug_report.yml" target="_blank" rel="noopener noreferrer">Report a bug</a><a class="secondary-button" href="https://github.com/mamefan1945/PotteryTracker/issues/new?template=feature_request.yml" target="_blank" rel="noopener noreferrer">Request a feature</a></div>
+    </div>
+    <p class="hint">Open source · MIT License · <a href="https://github.com/mamefan1945/PotteryTracker" target="_blank" rel="noopener noreferrer">View project on GitHub</a></p>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="./app.js"></script>
