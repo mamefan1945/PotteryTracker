@@ -114,7 +114,7 @@
   function renderLinkOptions(category,id,selected) {
     var candidates=records.filter(function(r){return r.id!==id&&r.category!==category;});
     if(category==='sale') candidates=candidates.filter(function(r){return r.category==='piece'&&(r.stage==='Finished'||selected.indexOf(r.id)!==-1);});
-    $('link-options').innerHTML=candidates.length?candidates.map(function(r){return '<label class="link-option"><input type="checkbox" value="'+r.id+'" '+(selected.indexOf(r.id)!==-1?'checked':'')+'> <span>'+escapeHtml(categories[r.category].label.slice(0,-1))+' · '+escapeHtml(r.title)+'</span></label>';}).join(''):'<span class="hint">No other records available to link yet.</span>';
+    $('link-options').innerHTML=candidates.length?candidates.map(function(r){return '<label class="link-option"><input type="checkbox" value="'+r.id+'" '+(selected.indexOf(r.id)!==-1?'checked':'')+'> <span>'+escapeHtml(categories[r.category].singular)+' · '+escapeHtml(r.title)+'</span></label>';}).join(''):'<span class="hint">No other records available to link yet.</span>';
     if(category==='sale') $('link-options').addEventListener('change',function(e){if(e.target.type==='checkbox'&&e.target.checked){Array.prototype.forEach.call($('link-options').querySelectorAll('input'),function(i){if(i!==e.target)i.checked=false;});$('record-title').value=records.filter(function(r){return r.id===Number(e.target.value);})[0].title;}});
   }
   function addRecord(category) {
