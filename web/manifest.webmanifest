@@ -1,0 +1,19 @@
+{
+  "name": "Pottery Manager",
+  "short_name": "Pottery",
+  "description": "Offline-friendly pottery studio management.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf7f2",
+  "theme_color": "#9b6048",
+  "icons": [
+    {
+      "src": "../assets/branding/app_icon.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
