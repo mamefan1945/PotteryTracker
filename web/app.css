@@ -110,3 +110,11 @@
   .page-heading{margin-bottom:18px}
   .page-heading h1{font-size:26px}
 }
+
+
+/* Align the selected navigation indicator with the icon, not the label. */
+.mobile-nav button{position:relative;isolation:isolate}
+.mobile-nav button.active:before{content:'';position:absolute;top:3px;left:50%;transform:translateX(-50%);width:54px;height:32px;border-radius:18px;background:var(--m3-soft);z-index:-1}
+.mobile-nav button .material-symbols-outlined,.mobile-nav button .nav-caption{position:relative;z-index:1}
+.record-image .material-symbols-outlined{font-size:32px;line-height:1}
+.empty-state .empty-icon.material-symbols-outlined{font-size:38px;line-height:1}
