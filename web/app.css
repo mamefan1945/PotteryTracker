@@ -239,3 +239,9 @@
     height:38px;
   }
 }
+
+
+/* Fine-tune selected nav pill vertical alignment. */
+@media(max-width:650px){
+  .mobile-nav button.active:before{top:5px}
+}
