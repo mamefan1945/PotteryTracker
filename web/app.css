@@ -229,3 +229,13 @@
     min-width:0;
   }
 }
+
+
+/* Center the selected pill on the icon and give it more room. */
+@media(max-width:650px){
+  .mobile-nav button.active:before{
+    top:8px;
+    width:64px;
+    height:38px;
+  }
+}
