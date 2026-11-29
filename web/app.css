@@ -171,3 +171,31 @@
 .detail-meta{
   margin-top:0;
 }
+
+
+/* Larger, easier-to-tap mobile bottom navigation. */
+@media(max-width:650px){
+  body{padding-bottom:88px}
+  .mobile-nav{
+    height:calc(78px + env(safe-area-inset-bottom));
+    padding:8px 5px max(8px,env(safe-area-inset-bottom));
+  }
+  .mobile-nav button{
+    min-height:60px;
+    gap:4px;
+    padding:5px 1px;
+    font-size:11px;
+  }
+  .mobile-nav button .material-symbols-outlined{
+    font-size:29px;
+    line-height:1.1;
+  }
+  .mobile-nav button .nav-caption{
+    font-size:11px;
+    line-height:1.15;
+  }
+  .mobile-nav button.active:before{
+    width:48px;
+    height:29px;
+  }
+}
