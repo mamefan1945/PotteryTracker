@@ -212,6 +212,7 @@
   $('search-input').addEventListener('input',renderRecords);
   $('backup-button').addEventListener('click',function(){$('backup-status').textContent='';$('backup-dialog').showModal();});
   $('about-button').addEventListener('click',function(){$('about-dialog').showModal();});
+  fetch('./version.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('Version unavailable');return r.json();}).then(function(v){var el=$('app-version');if(el){el.textContent='Version '+v.version+' · '+(v.deployedAt?new Date(v.deployedAt).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):'date unavailable')+(v.commit?' · '+v.commit:'');}}).catch(function(){$('app-version').textContent='Version information unavailable while offline.';});
   $('about-button-top').addEventListener('click',function(){$('about-dialog').showModal();});
   $('export-backup').addEventListener('click',function(){exportBackup().catch(function(e){$('backup-status').textContent='Backup failed: '+e.message;});});
   $('import-backup').addEventListener('change',function(){if(this.files&&this.files[0])importBackup(this.files[0]);this.value='';});
