@@ -1,0 +1,35 @@
+name: Web PWA CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.github/workflows/web.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-web:
+    name: Validate PWA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check web/app.js
+          node --check web/service-worker.js
+      - name: Validate PWA manifest and required assets
+        run: |
+          node -e "const fs=require('fs'); const m=JSON.parse(fs.readFileSync('web/manifest.webmanifest','utf8')); if(m.name!=='Pottery Manager'||m.display!=='standalone') process.exit(1); for(const p of ['web/index.html','web/app.css','web/app.js','web/service-worker.js','web/app-icon.svg']) if(!fs.existsSync(p)) throw new Error('Missing '+p); if(!fs.readFileSync('web/index.html','utf8').includes('manifest.webmanifest')) throw new Error('Manifest is not linked'); console.log('PWA manifest and assets are valid');"
