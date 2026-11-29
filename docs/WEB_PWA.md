@@ -7,8 +7,8 @@ The browser-first edition lives in `/web`. It is a static web application and do
 1. Create a Cloudflare account and open **Workers & Pages → Create → Pages → Connect to Git**.
 2. Select `mamefan1945/PotteryTracker`.
 3. Set the production branch to `main`.
-4. Set the build command to **None** (or leave it blank).
-5. Set the build output directory to `web`.
+4. Set the build command to `mkdir -p dist && cp -R web/. dist/ && cp assets/branding/app_icon.png dist/app-icon.png`.
+5. Set the build output directory to `dist`.
 6. Deploy. Cloudflare supplies an HTTPS `pages.dev` address.
 7. In Pages settings, optionally attach a custom domain.
 
