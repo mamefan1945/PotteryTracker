@@ -72,8 +72,8 @@
     var isStudio=tab==='studio', cfg=categories[tab];
     $('dashboard').hidden=!isStudio;$('records-view').hidden=isStudio;
     $('eyebrow').textContent=isStudio?'YOUR WORKSPACE':'STUDIO / '+cfg.label.toUpperCase();
-    $('page-title').textContent=isStudio?'Studio overview':cfg.label;
-    $('page-description').textContent=isStudio?'A clear view of what’s happening in your pottery studio.':cfg.description;
+    $('page-title').textContent=isStudio?'Studio':cfg.label;
+    $('page-description').textContent=isStudio?'Your pottery workspace':cfg.description;
     $('add-button').innerHTML='<span>＋</span> '+(isStudio?'Add a record':'Add '+cfg.singular);
     if(isStudio) renderDashboard(); else renderRecords();
   }
