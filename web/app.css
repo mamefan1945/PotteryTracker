@@ -118,3 +118,13 @@
 .mobile-nav button .material-symbols-outlined,.mobile-nav button .nav-caption{position:relative;z-index:1}
 .record-image .material-symbols-outlined{font-size:32px;line-height:1}
 .empty-state .empty-icon.material-symbols-outlined{font-size:38px;line-height:1}
+
+/* Multi-photo detail viewer */
+.record-image.photo-open{border:0;padding:0;cursor:pointer;overflow:hidden;background:var(--m3-soft);display:block;width:100%;text-align:center}
+.record-image.photo-open img{width:100%;height:100%;object-fit:cover}
+.detail-gallery{position:relative;margin:10px 0 14px;touch-action:pan-y}
+.detail-gallery .detail-photo{display:block;width:100%;max-height:min(62vh,520px);height:auto;object-fit:contain;background:#211d1a;border-radius:12px;margin:0}
+.gallery-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px}
+.gallery-arrow{width:42px;height:38px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);font-size:25px;line-height:1;cursor:pointer}
+.gallery-arrow:disabled{opacity:.3;cursor:default}
+.gallery-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
