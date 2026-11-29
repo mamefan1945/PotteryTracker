@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#9b6048">
+  <meta name="description" content="A simple, offline-friendly pottery studio manager.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pottery Manager">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/branding/app_icon.png">
+  <link rel="stylesheet" href="./app.css">
+  <title>Pottery Manager</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Pottery Manager home"><span class="brand-mark">◒</span><span>Pottery Manager</span></a>
+    <div class="top-actions">
+      <span id="connection-state" class="connection"><i></i> Offline ready</span>
+      <button class="icon-button" id="backup-button" title="Backup and restore" aria-label="Backup and restore">⇧</button>
+    </div>
+  </header>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="nav-label">WORKSPACE</div>
+      <nav id="navigation">
+        <button class="nav-item active" data-tab="studio"><span>⌂</span> Studio</button>
+        <button class="nav-item" data-tab="piece"><span>◈</span> Pieces <b id="count-piece">0</b></button>
+        <button class="nav-item" data-tab="material"><span>◉</span> Materials <b id="count-material">0</b></button>
+        <button class="nav-item" data-tab="firing"><span>♨</span> Firings <b id="count-firing">0</b></button>
+        <button class="nav-item" data-tab="sale"><span>◇</span> For Sale <b id="count-sale">0</b></button>
+        <button class="nav-item" data-tab="journal"><span>▤</span> Journal <b id="count-journal">0</b></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="offline-note"><span class="offline-dot"></span><div><strong>Your studio, on this device</strong><small>Records are saved locally and work offline.</small></div></div><button class="text-button" id="about-button">About Pottery Manager</button></div>
+    </aside>
+    <main class="main-content">
+      <div class="mobile-nav" id="mobile-navigation"></div>
+      <section class="page-heading">
+        <div><div class="eyebrow" id="eyebrow">YOUR WORKSPACE</div><h1 id="page-title">Studio overview</h1><p id="page-description">A clear view of what's happening in your pottery studio.</p></div>
+        <button class="primary-button" id="add-button"><span>＋</span> Add a record</button>
+      </section>
+      <section id="dashboard" class="dashboard"></section>
+      <section id="records-view" hidden>
+        <div class="toolbar"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search records..." autocomplete="off"></label><span class="result-count" id="result-count"></span></div>
+        <div id="record-list" class="record-grid"></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="record-dialog" class="dialog">
+    <form id="record-form" method="dialog">
+      <div class="dialog-heading"><div><div class="eyebrow">STUDIO RECORD</div><h2 id="record-dialog-title">Add piece</h2></div><button type="button" class="icon-button close-dialog" aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <label class="field full"><span>Title</span><input id="record-title" required maxlength="120" placeholder="Give this record a name"></label>
+        <label class="field"><span id="detail-label">Details</span><input id="record-detail" maxlength="160" placeholder="e.g. Stoneware, Cone 6"></label>
+        <label class="field" id="stage-field"><span>Status</span><select id="record-stage"><option value="">Choose status</option></select></label>
+        <label class="field full"><span>Notes / description</span><textarea id="record-notes" rows="4" placeholder="Dimensions, glaze, observations, care instructions..."></textarea></label>
+        <div class="field full"><span>Photos</span><input id="record-photos" type="file" accept="image/*" multiple><div id="photo-preview" class="photo-preview"></div><small class="hint">Photos are resized for efficient local storage.</small></div>
+        <div class="field full" id="links-field"><span>Related records</span><div class="hint">Connect this record to other pieces, materials, firings, sale listings, or journal entries.</div><div id="link-options" class="link-options"></div></div>
+      </div>
+      <div class="dialog-actions"><button type="button" class="secondary-button close-dialog">Cancel</button><button type="submit" class="primary-button">Save record</button></div>
+    </form>
+  </dialog>
+  <dialog id="backup-dialog" class="dialog compact-dialog">
+    <div class="dialog-heading"><div><div class="eyebrow">YOUR DATA</div><h2>Backup & restore</h2></div><button class="icon-button close-dialog" aria-label="Close">×</button></div>
+    <p class="dialog-copy">Your studio records live on this device. Create a backup file and save it to iCloud Drive, Google Drive, or another location. The backup includes records, links, and photos.</p>
+    <div class="backup-actions"><button class="primary-button" id="export-backup">⇧ Create backup</button><label class="secondary-button file-button">↧ Restore backup<input id="import-backup" type="file" accept=".json,application/json"></label></div>
+    <p class="hint">Restoring replaces the records currently stored on this device. Keep a backup of your current data first.</p>
+    <div id="backup-status" class="status-message" role="status"></div>
+  </dialog>
+  <dialog id="detail-dialog" class="dialog compact-dialog">
+    <div id="detail-content"></div>
+  </dialog>
+  <dialog id="about-dialog" class="dialog compact-dialog">
+    <div class="dialog-heading"><div><div class="eyebrow">ABOUT</div><h2>Pottery Manager</h2></div><button class="icon-button close-dialog" aria-label="Close">×</button></div>
+    <p class="dialog-copy">A pottery studio organizer for pieces, materials, firings, sales, and studio notes.</p>
+    <p class="hint">This web edition stores data locally in this browser. It does not automatically sync between devices. Use Backup & Restore to move data between devices.</p>
+    <p class="hint">Install: use your browser's Share or menu button and choose “Add to Home Screen”.</p>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
