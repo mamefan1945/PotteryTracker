@@ -91,7 +91,7 @@
 .home-menu-card:active{background:#f8f2ec;transform:scale(.995)}
 .home-menu-icon{font-size:29px;color:#89533f;flex:0 0 32px}
 .home-menu-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
-.home-menu-copy strong{font-size:15px;font-weight:600}
+.home-menu-copy strong{font-size:18px;font-weight:650}
 .home-menu-copy small{font-size:12px;color:var(--muted);line-height:1.4}
 .home-menu-arrow{font-size:23px;color:#887b70}
 .dashboard{display:block}
