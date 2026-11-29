@@ -34,9 +34,7 @@ jobs:
           node --check web/service-worker.js
       - name: Assemble static Pages output
         run: |
-          mkdir -p dist
-          cp -R web/. dist/
-          cp assets/branding/app_icon.png dist/app-icon.png
+          bash scripts/build-web.sh
       - name: Validate PWA manifest and required assets
         run: |
-          node -e "const fs=require('fs'); const m=JSON.parse(fs.readFileSync('dist/manifest.webmanifest','utf8')); if(m.name!=='Pottery Manager'||m.display!=='standalone') process.exit(1); for(const p of ['dist/index.html','dist/app.css','dist/app.js','dist/service-worker.js','dist/app-icon.png']) if(!fs.existsSync(p)) throw new Error('Missing '+p); if(!fs.readFileSync('dist/index.html','utf8').includes('manifest.webmanifest')) throw new Error('Manifest is not linked'); console.log('PWA manifest and assets are valid');"
+          node -e "const fs=require('fs'); const m=JSON.parse(fs.readFileSync('dist/manifest.webmanifest','utf8')); if(m.name!=='Pottery Manager'||m.display!=='standalone') process.exit(1); for(const p of ['dist/index.html','dist/app.css','dist/app.js','dist/service-worker.js','dist/app-icon.png','dist/version.json']) if(!fs.existsSync(p)) throw new Error('Missing '+p); if(!fs.readFileSync('dist/index.html','utf8').includes('manifest.webmanifest')) throw new Error('Manifest is not linked'); console.log('PWA manifest and assets are valid');"
