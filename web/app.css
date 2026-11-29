@@ -128,3 +128,7 @@
 .gallery-arrow{width:42px;height:38px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);font-size:25px;line-height:1;cursor:pointer}
 .gallery-arrow:disabled{opacity:.3;cursor:default}
 .gallery-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Photo thumbnails are rounded squares, not circular avatars */
+.record-image.photo-open,
+.record-image.photo-open img{border-radius:12px}
