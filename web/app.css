@@ -157,3 +157,17 @@
   margin:0 auto 18px;
   max-width:420px;
 }
+
+
+/* Give detail photos breathing room from the item heading and surrounding text. */
+.detail-gallery{
+  margin:22px 10px 26px;
+}
+.detail-gallery .detail-photo{
+  width:100%;
+  max-width:100%;
+  border-radius:14px;
+}
+.detail-meta{
+  margin-top:0;
+}
