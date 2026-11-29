@@ -52,10 +52,10 @@
     <form id="record-form" method="dialog">
       <div class="dialog-heading"><div><div class="eyebrow">STUDIO RECORD</div><h2 id="record-dialog-title">Add piece</h2></div><button type="button" class="icon-button close-dialog" aria-label="Close">×</button></div>
       <div class="form-grid">
-        <label class="field full"><span>Title</span><input id="record-title" required maxlength="120" placeholder="Give this record a name"></label>
+        <label class="field full"><span id="record-name-label">Piece name</span><input id="record-title" required maxlength="120" placeholder="Give this record a name"></label>
         <label class="field"><span id="detail-label">Details</span><input id="record-detail" maxlength="160" placeholder="e.g. Stoneware, Cone 6"></label>
         <label class="field" id="stage-field"><span>Status</span><select id="record-stage"><option value="">Choose status</option></select></label>
-        <label class="field full"><span>Notes / description</span><textarea id="record-notes" rows="4" placeholder="Dimensions, glaze, observations, care instructions..."></textarea></label>
+        <label class="field full"><span id="notes-label">Notes (optional)</span><textarea id="record-notes" rows="4" placeholder="Dimensions, glaze, observations, care instructions..."></textarea></label>
         <div class="field full"><span>Photos</span><input id="record-photos" type="file" accept="image/*" multiple><div id="photo-preview" class="photo-preview"></div><small class="hint">Photos are resized for efficient local storage.</small></div>
         <div class="field full" id="links-field"><span>Related records</span><div class="hint">Connect this record to other pieces, materials, firings, sale listings, or journal entries.</div><div id="link-options" class="link-options"></div></div>
       </div>
