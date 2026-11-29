@@ -207,6 +207,7 @@
   $('search-input').addEventListener('input',renderRecords);
   $('backup-button').addEventListener('click',function(){$('backup-status').textContent='';$('backup-dialog').showModal();});
   $('about-button').addEventListener('click',function(){$('about-dialog').showModal();});
+  $('about-button-top').addEventListener('click',function(){$('about-dialog').showModal();});
   $('export-backup').addEventListener('click',function(){exportBackup().catch(function(e){$('backup-status').textContent='Backup failed: '+e.message;});});
   $('import-backup').addEventListener('change',function(){if(this.files&&this.files[0])importBackup(this.files[0]);this.value='';});
   $('record-photos').addEventListener('change',function(){var files=Array.prototype.slice.call(this.files||[]);Promise.all(files.map(resizeImage)).then(function(images){photoData=photoData.concat(images);renderPhotoPreview();}).catch(function(){toast('One or more photos could not be loaded.');});});
