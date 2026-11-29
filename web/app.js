@@ -83,7 +83,7 @@
   }
   function openRecord(id) {
     var r=records.filter(function(x){return x.id===id;})[0];if(!r)return;
-    editingId=id;photoData=(r.photos||[]).slice();
+    editingId=id;$('record-form').dataset.category=r.category;photoData=(r.photos||[]).slice();
     $('record-dialog-title').textContent='Edit '+categories[r.category].singular;
     $('record-title').value=r.title;$('record-detail').value=r.detail||'';$('record-notes').value=r.notes||'';
     $('detail-label').textContent=r.category==='sale'?'Price':r.category==='firing'?'Cone / temperature':'Details';
@@ -131,17 +131,43 @@
     return title+' — Handmade Ceramic Pottery\n\n'+desc+'\n\nPrice: '+price+'\n\nReview dimensions, shipping, care instructions, and listing details before publishing.';
   }
   function exportBackup() {
-    return Promise.all([getAll('records'),getAll('links')]).then(function(v){var payload={format:'pottery-manager-backup',formatVersion:1,createdAt:new Date().toISOString(),records:v[0],links:v[1]};var blob=new Blob([JSON.stringify(payload)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pottery-manager-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.parentNode.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url);},1000);$('backup-status').textContent='Backup file prepared. Save it somewhere safe, such as iCloud Drive or Google Drive.';});
+    return Promise.all([getAll('records'),getAll('links')]).then(function(v){
+      var photoData={}, nativeRecords=v[0].map(function(r){
+        var paths=(r.photos||[]).map(function(data,index){
+          var key='web-photo-'+r.id+'-'+index+'.jpg';
+          photoData[key]=data.indexOf('base64,')!==-1?data.split('base64,')[1]:data;
+          return key;
+        });
+        return {id:r.id,category:r.category,title:r.title,detail:r.detail||'',stage:r.stage||'',notes:r.notes||'',photos:JSON.stringify(paths),created_at:r.createdAt};
+      });
+      var nativeLinks=v[1].map(function(l){return {record_id:l.a,related_record_id:l.b,created_at:l.createdAt||new Date().toISOString()};});
+      var payload={format:'pottery-manager-backup',formatVersion:1,createdAt:new Date().toISOString(),records:nativeRecords,links:nativeLinks,photos:photoData};
+      var blob=new Blob([JSON.stringify(payload)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='pottery-manager-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.parentNode.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      $('backup-status').textContent='Backup file prepared. Save it somewhere safe, such as iCloud Drive or Google Drive.';
+    });
   }
   function importBackup(file) {
     var reader=new FileReader();reader.onload=function(){try{
-      var data=JSON.parse(reader.result);if(data.format!=='pottery-manager-backup'||data.formatVersion!==1||!Array.isArray(data.records)||!Array.isArray(data.links))throw new Error('Unsupported backup file.');
-      var ids={};data.records.forEach(function(r){if(typeof r.id!=='number'||!categories[r.category]||typeof r.title!=='string'||!Array.isArray(r.photos))throw new Error('Backup contains an invalid record.');ids[r.id]=true;});
-      data.links.forEach(function(l){if(!ids[l.a]||!ids[l.b]||l.a>=l.b)throw new Error('Backup contains an invalid relationship.');});
-      if(!confirm('Restore '+data.records.length+' records? This replaces all current records and links on this device.'))return;
-      var tx=db.transaction(['records','links'],'readwrite'),rs=tx.objectStore('records'),ls=tx.objectStore('links');rs.clear();ls.clear();data.records.forEach(function(r){rs.put(r);});data.links.forEach(function(l){ls.put(l);});
+      var data=JSON.parse(reader.result);
+      if(data.format!=='pottery-manager-backup'||data.formatVersion!==1||!Array.isArray(data.records)||!Array.isArray(data.links))throw new Error('Unsupported backup file.');
+      var importedRecords=data.records.map(function(r){
+        var photos=[];
+        if(Array.isArray(r.photos)) photos=r.photos.slice();
+        else if(typeof r.photos==='string') {
+          var paths=JSON.parse(r.photos),map=data.photos||{};
+          photos=paths.map(function(path){var value=map[path];if(typeof value!=='string')throw new Error('Backup is missing a photo.');return value.indexOf('data:')===0?value:'data:image/jpeg;base64,'+value;});
+        } else throw new Error('Backup contains invalid photos.');
+        return {id:r.id,category:r.category,title:r.title,detail:r.detail||'',stage:r.stage||'',notes:r.notes||'',photos:photos,createdAt:r.createdAt||r.created_at||new Date().toISOString()};
+      });
+      var ids={};importedRecords.forEach(function(r){if(typeof r.id!=='number'||!categories[r.category]||typeof r.title!=='string'||!Array.isArray(r.photos))throw new Error('Backup contains an invalid record.');ids[r.id]=true;});
+      var importedLinks=data.links.map(function(l){var a=typeof l.a==='number'?l.a:l.record_id,b=typeof l.b==='number'?l.b:l.related_record_id;if(!ids[a]||!ids[b]||a>=b)throw new Error('Backup contains an invalid relationship.');return {key:a+':'+b,a:a,b:b,createdAt:l.createdAt||l.created_at||new Date().toISOString()};});
+      if(!confirm('Restore '+importedRecords.length+' records? This replaces all current records and links on this device.'))return;
+      var tx=db.transaction(['records','links'],'readwrite'),rs=tx.objectStore('records'),ls=tx.objectStore('links');rs.clear();ls.clear();
+      importedRecords.forEach(function(r){rs.put(r);});importedLinks.forEach(function(l){ls.put(l);});
       tx.oncomplete=function(){refresh().then(function(){ $('backup-status').textContent='Backup restored successfully.';toast('Backup restored.');});};
-      tx.onerror=function(){throw tx.error;};
+      tx.onerror=function(){$('backup-status').textContent='Restore failed: '+tx.error;};
     }catch(e){$('backup-status').textContent='Restore failed: '+e.message;}};reader.readAsText(file);
   }
   function handleAction(action,id) {
