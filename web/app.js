@@ -17,11 +17,11 @@
   var DB_NAME = 'pottery-manager-web';
   var DB_VERSION = 1;
   var categories = {
-    piece: {label:'Pieces', singular:'piece', icon:'◈', description:'Track your work from the first forming stage through finished pieces.', stages:['In Progress','Drying','Bisque Fired','Glazed','Finished']},
-    material: {label:'Materials', singular:'material', icon:'◉', description:'Keep track of clay bodies, glazes, tools, and studio supplies.', stages:['In Stock','Low Stock','Out of Stock']},
-    firing: {label:'Firings', singular:'firing', icon:'♨', description:'Record kiln firings, temperatures, cones, and results.', stages:['Planned','Loading','Firing','Cooling','Complete']},
-    sale: {label:'For Sale', singular:'sale listing', icon:'◇', description:'Manage finished work and prepare marketplace listing drafts.', stages:['Draft','Listed','Reserved','Sold']},
-    journal: {label:'Journal', singular:'journal entry', icon:'▤', description:'Capture studio notes, experiments, ideas, and observations.', stages:['Note','Experiment','Idea']}
+    piece: {label:'Pieces', singular:'piece', icon:'spa', description:'Track your work from the first forming stage through finished pieces.', stages:['In Progress','Drying','Bisque Fired','Glazed','Finished']},
+    material: {label:'Materials', singular:'material', icon:'palette', description:'Keep track of clay bodies, glazes, tools, and studio supplies.', stages:['In Stock','Low Stock','Out of Stock']},
+    firing: {label:'Firings', singular:'firing', icon:'local_fire_department', description:'Record kiln firings, temperatures, cones, and results.', stages:['Planned','Loading','Firing','Cooling','Complete']},
+    sale: {label:'For Sale', singular:'sale listing', icon:'storefront', description:'Manage finished work and prepare marketplace listing drafts.', stages:['Draft','Listed','Reserved','Sold']},
+    journal: {label:'Journal', singular:'journal entry', icon:'menu_book', description:'Capture studio notes, experiments, ideas, and observations.', stages:['Note','Experiment','Idea']}
   };
   var tab = 'studio', records = [], links = [], editingId = null, photoData = [], db = null, toastTimer = null;
   function $(id) { return document.getElementById(id); }
@@ -61,10 +61,10 @@
   function toast(message) {var el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},2600);}
   function count(category) {return records.filter(function(r){return r.category===category;}).length;}
   function renderNav() {
-    var nav=$('navigation'), mobile=$('mobile-navigation'), html='';
-    Object.keys(categories).forEach(function(key){var c=categories[key];html+='<button class="nav-item '+(tab===key?'active':'')+'" data-tab="'+key+'"><span>'+c.icon+'</span> '+c.label+' <b>'+count(key)+'</b></button>';});
+    var nav=$('navigation'), mobile=$('mobile-navigation');
     nav.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
-    mobile.innerHTML='<button data-tab="studio" class="'+(tab==='studio'?'active':'')+'">⌂ Studio</button>'+Object.keys(categories).map(function(k){return '<button data-tab="'+k+'" class="'+(tab===k?'active':'')+'">'+categories[k].icon+' '+categories[k].label+'</button>';}).join('');
+    var items=[{key:'studio',label:'Studio',icon:'home'}].concat(Object.keys(categories).map(function(k){return {key:k,label:categories[k].label,icon:categories[k].icon};}));
+    mobile.innerHTML=items.map(function(item){return '<button data-tab="'+item.key+'" class="'+(tab===item.key?'active':'')+'" aria-current="'+(tab===item.key?'page':'false')+'"><span class="material-symbols-outlined">'+item.icon+'</span><span class="nav-caption">'+item.label+'</span></button>';}).join('');
     Object.keys(categories).forEach(function(k){$('count-'+k).textContent=count(k);});
   }
   function render() {
@@ -78,13 +78,16 @@
     if(isStudio) renderDashboard(); else renderRecords();
   }
   function renderDashboard() {
-    var total=records.length, finished=records.filter(function(r){return r.category==='piece'&&r.stage==='Finished';}).length, upcoming=records.filter(function(r){return r.category==='firing'&&r.stage!=='Complete';}).length, sales=count('sale');
-    var stats=[['Total records',total,'Across your studio'],['Finished pieces',finished,'Ready for the next step'],['Active firings',upcoming,'Planned or in progress'],['Sale listings',sales,'Tracked for your shop']];
+    var cards=[
+      ['piece','Pieces','Track pottery from wet clay to finished work'],
+      ['material','Materials','Catalog clay bodies, glazes and ingredients'],
+      ['firing','Firings','Record kiln loads, cones and firing results'],
+      ['sale','For Sale','Prepare listings for finished pottery']
+    ];
     $('dashboard').innerHTML=
-      '<div class="panel studio-welcome" style="grid-column:1/-1;background:#f0e5d9;border:0"><div class="panel-heading"><h3>Your pottery workspace</h3></div><p class="dialog-copy">Keep track of the work you make, the materials you use, and every kiln firing. Your records are stored locally on this device.</p></div>'+
-      stats.map(function(s){return '<div class="stat-card"><div class="stat-label">'+s[0]+'</div><div class="stat-value">'+s[1]+'</div><div class="stat-foot">'+s[2]+'</div></div>';}).join('')+
-      '<div class="panel" style="grid-column:1/-1"><div class="panel-heading"><h3>Your studio</h3><button class="subtle-link" data-action="backup">Back up data ↗</button></div><div class="activity-list">'+Object.keys(categories).map(function(k){return '<div class="activity-row"><div class="activity-icon">'+categories[k].icon+'</div><div style="flex:1"><strong>'+categories[k].label+'</strong><small>'+count(k)+' records</small></div><button class="subtle-link" data-tab="'+k+'">Open →</button></div>';}).join('')+'</div></div>'+
-      '<div class="panel" style="grid-column:1/-1"><div class="panel-heading"><h3>Recent activity</h3></div><div class="activity-list">'+(records.length?records.slice(0,5).map(function(r){return '<div class="activity-row"><div class="activity-icon">'+(categories[r.category]||{}).icon+'</div><div><strong>'+escapeHtml(r.title)+'</strong><small>'+escapeHtml(categories[r.category].label)+' · '+dateLabel(r.createdAt)+'</small></div></div>';}).join(''):'<div class="empty-state"><div class="empty-icon">◒</div><h3>Your studio starts here</h3><p>Add your first piece, material, firing, sale listing, or journal entry.</p><button class="primary-button" data-action="add-piece">Add your first piece</button></div>')+'</div></div>';
+      '<div class="native-welcome"><h2>Your pottery workspace</h2><p>Keep track of the work you make, the materials you use, and every kiln firing. Your records are stored locally on this device.</p></div>'+
+      '<div class="home-menu">'+cards.map(function(item){return '<button class="home-menu-card" data-tab="'+item[0]+'"><span class="material-symbols-outlined home-menu-icon">'+categories[item[0]].icon+'</span><span class="home-menu-copy"><strong>'+item[1]+'</strong><small>'+item[2]+'</small></span><span class="material-symbols-outlined home-menu-arrow">chevron_right</span></button>';}).join('')+
+      '</div>';
   }
   function card(r) {
     var c=categories[r.category], rel=related(r.id), photo=r.photos&&r.photos.length?r.photos[0]:'';
