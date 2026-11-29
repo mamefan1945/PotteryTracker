@@ -43,7 +43,7 @@
   function remove(name,key) { return new Promise(function(resolve,reject){var r=store(name,'readwrite').delete(key);r.onsuccess=function(){resolve();};r.onerror=function(){reject(r.error);};}); }
   function refresh() { return Promise.all([getAll('records'),getAll('links')]).then(function(v){records=v[0].sort(function(a,b){return b.createdAt.localeCompare(a.createdAt)||b.id-a.id;});links=v[1];render();}); }
   function saveRecord(data) {
-    var record = {category:data.category,title:data.title.trim(),detail:(data.detail||'').trim(),stage:data.stage||'',notes:(data.notes||'').trim(),photos:data.photos||[],createdAt:data.createdAt||new Date().toISOString()};
+    var record = {category:data.category,title:data.title.trim(),detail:(data.detail||'').trim(),stage:data.stage||'',notes:(data.notes||'').trim(),date:data.date||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),photos:data.photos||[],createdAt:data.createdAt||new Date().toISOString()};
     var operation = editingId ? (record.id=editingId,put('records',record).then(function(){return editingId;})) : put('records',record);
     return operation.then(function(id){return setLinks(id,data.linkIds||[]);});
   }
@@ -105,7 +105,7 @@
     var r=records.filter(function(x){return x.id===id;})[0];if(!r)return;
     editingId=id;$('record-form').dataset.category=r.category;photoData=(r.photos||[]).slice();
     $('record-dialog-title').textContent='Edit '+categories[r.category].singular;
-    $('record-title').value=r.title;$('record-detail').value=r.detail||'';$('record-notes').value=r.notes||'';
+    $('record-title').value=r.title;$('record-detail').value=r.detail||'';$('record-date').value=r.date||(r.createdAt||new Date().toISOString()).slice(0,10);$('record-notes').value=r.notes||'';
     $('record-name-label').textContent=categories[r.category].nameLabel;$('detail-label').textContent=categories[r.category].detailLabel;$('stage-label').textContent=categories[r.category].stageLabel;$('notes-label').textContent=categories[r.category].notesLabel;
     $('stage-field').hidden=false;
     fillStages(r.category,r.stage);
@@ -126,7 +126,7 @@
   function addRecord(category) {
     editingId=null;photoData=[];$('record-dialog-title').textContent='Add '+categories[category].singular;
     $('record-form').dataset.category=category;$('record-form').reset();$('record-name-label').textContent=categories[category].nameLabel;$('detail-label').textContent=categories[category].detailLabel;$('stage-label').textContent=categories[category].stageLabel;$('notes-label').textContent=categories[category].notesLabel;
-    fillStages(category,'');$('stage-field').hidden=false;renderPhotoPreview();renderLinkOptions(category,null,[]);
+    fillStages(category,'');$('stage-field').hidden=false;$('record-date').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);renderPhotoPreview();renderLinkOptions(category,null,[]);
     $('record-form').querySelector('.primary-button[type="submit"]').textContent='Save record';
     $('record-dialog').showModal();
   }
@@ -143,7 +143,7 @@
   }
   function showDetail(id) {
     var r=records.filter(function(x){return x.id===id;})[0];if(!r)return;var rel=related(id);detailPhotoIndex=0;
-    $('detail-content').innerHTML='<div class="dialog-heading"><div><div class="eyebrow">'+categories[r.category].label.toUpperCase()+'</div><h2>'+escapeHtml(r.title)+'</h2></div><button class="icon-button close-dialog" aria-label="Close">×</button></div>'+renderDetailGallery(r)+'<div class="detail-meta">'+escapeHtml(r.detail)+' '+(r.stage?'· '+escapeHtml(r.stage):'')+' · '+dateLabel(r.createdAt)+'</div><p class="detail-notes">'+escapeHtml(r.notes||'No notes added.')+'</p>'+(rel.length?'<h3>Related records</h3><div class="chips">'+rel.map(function(x){return '<span class="chip">'+escapeHtml(categories[x.category].label)+' · '+escapeHtml(x.title)+'</span>';}).join('')+'</div>':'')+(r.category==='sale'?'<button class="primary-button" style="margin-top:18px" data-action="listing" data-id="'+id+'">Prepare marketplace listing</button>':'');
+    $('detail-content').innerHTML='<div class="dialog-heading"><div><div class="eyebrow">'+categories[r.category].label.toUpperCase()+'</div><h2>'+escapeHtml(r.title)+'</h2></div><button class="icon-button close-dialog" aria-label="Close">×</button></div>'+renderDetailGallery(r)+'<div class="detail-meta">'+escapeHtml(r.detail)+' '+(r.stage?'· '+escapeHtml(r.stage):'')+' · '+dateLabel(r.date||r.createdAt)+'</div><p class="detail-notes">'+escapeHtml(r.notes||'No notes added.')+'</p>'+(rel.length?'<h3>Related records</h3><div class="chips">'+rel.map(function(x){return '<span class="chip">'+escapeHtml(categories[x.category].label)+' · '+escapeHtml(x.title)+'</span>';}).join('')+'</div>':'')+(r.category==='sale'?'<button class="primary-button" style="margin-top:18px" data-action="listing" data-id="'+id+'">Prepare marketplace listing</button>':'');
     $('detail-dialog').showModal();
   }
   function moveDetailPhoto(delta) {
@@ -241,7 +241,7 @@
     var selected=Array.prototype.slice.call($('link-options').querySelectorAll('input:checked')).map(function(i){return Number(i.value);});
     if(category==='sale'&&selected.length!==1){toast('Choose one finished piece to add for sale.');return;}
     if(category==='sale'&&selected.length===1){var p=records.filter(function(r){return r.id===selected[0];})[0];if(!p||p.category!=='piece'||(p.stage!=='Finished'&&linkedIds(editingId).indexOf(p.id)===-1)){toast('Only finished pieces can be listed for sale.');return;}}
-    saveRecord({category:category,title:$('record-title').value,detail:$('record-detail').value,stage:$('record-stage').value,notes:$('record-notes').value,photos:photoData,linkIds:selected}).then(function(){$('record-dialog').close();return refresh();}).then(function(){toast('Record saved.');}).catch(function(e){toast('Could not save: '+e.message);});
+    saveRecord({category:category,title:$('record-title').value,detail:$('record-detail').value,stage:$('record-stage').value,notes:$('record-notes').value,date:$('record-date').value,photos:photoData,linkIds:selected}).then(function(){$('record-dialog').close();return refresh();}).then(function(){toast('Record saved.');}).catch(function(e){toast('Could not save: '+e.message);});
   });
   window.addEventListener('online',function(){$('connection-state').innerHTML='<i></i> Online · local data';});
   window.addEventListener('offline',function(){$('connection-state').innerHTML='<i></i> Offline ready';});
