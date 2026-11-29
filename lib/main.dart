@@ -6,10 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show LicenseRegistry, LicenseEntryWithLineBreaks;
 import 'dart:io';
 import 'package:flutter/services.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'data/studio_database.dart';
+import 'data/backup_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -199,6 +201,90 @@ class _StudioHomePageState extends State<StudioHomePage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
+  Future<void> _showBackupRestore() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Backup & Restore'),
+        content: const Text(
+          'Create a complete backup containing all studio records, relationships, and photos. '
+          'Save it to iCloud Drive, Google Drive, or another location offered by your device. '
+          'Restoring a backup replaces the records currently on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.restore),
+            label: const Text('Restore'),
+            onPressed: () async {
+              Navigator.of(dialogContext).pop();
+              try {
+                final picked = await FilePicker.platform.pickFiles(
+                  type: FileType.custom,
+                  allowedExtensions: ['json'],
+                  withData: true,
+                );
+                if (picked == null || picked.files.single.bytes == null) return;
+                if (!mounted) return;
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (confirmContext) => AlertDialog(
+                    title: const Text('Replace studio data?'),
+                    content: const Text(
+                      'Restoring replaces all existing pieces, materials, firings, sale records, '
+                      'journal entries, relationships, and photos on this device. '
+                      'Create a backup of the current data first if you may need it.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(confirmContext, false),
+                        child: const Text('Cancel'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(confirmContext, true),
+                        child: const Text('Replace and restore'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed != true) return;
+                final count = await BackupService.restoreBackup(picked.files.single.bytes!);
+                await _load();
+                if (mounted) _notify('Restored $count studio records.');
+              } catch (error) {
+                if (mounted) _notify('Restore failed: $error');
+              }
+            },
+          ),
+          FilledButton.icon(
+            icon: const Icon(Icons.backup_outlined),
+            label: const Text('Create backup'),
+            onPressed: () async {
+              Navigator.of(dialogContext).pop();
+              try {
+                final bytes = await BackupService.createBackup();
+                final stamp = DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
+                final saved = await FilePicker.platform.saveFile(
+                  dialogTitle: 'Save Pottery Manager backup',
+                  fileName: 'pottery-manager-backup-$stamp.json',
+                  type: FileType.custom,
+                  allowedExtensions: ['json'],
+                  bytes: bytes,
+                );
+                if (mounted && saved != null) _notify('Backup saved successfully.');
+              } catch (error) {
+                if (mounted) _notify('Backup failed: $error');
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _showAbout() async {
     await showDialog<void>(
       context: context,
@@ -250,6 +336,11 @@ class _StudioHomePageState extends State<StudioHomePage> {
           Text('Pottery Manager', style: TextStyle(fontWeight: FontWeight.w700)),
         ]),
         actions: [
+          IconButton(
+            tooltip: 'Backup and restore',
+            icon: const Icon(Icons.backup_outlined),
+            onPressed: _showBackupRestore,
+          ),
           IconButton(
             tooltip: 'About and open-source licenses',
             icon: const Icon(Icons.info_outline),
