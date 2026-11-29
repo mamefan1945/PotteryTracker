@@ -1,5 +1,19 @@
 (function () {
   'use strict';
+  // Safari 12 (including iPhone 6 on iOS 12) lacks the native dialog API.
+  // Supply the small subset used by this app so the core forms remain usable.
+  var dialogProbe = document.createElement('dialog');
+  if (typeof dialogProbe.showModal !== 'function') {
+    HTMLElement.prototype.showModal = function () {
+      this.setAttribute('open', '');
+      this.setAttribute('role', 'dialog');
+      document.body.classList.add('modal-fallback-open');
+    };
+    HTMLElement.prototype.close = function () {
+      this.removeAttribute('open');
+      if (!document.querySelector('dialog[open]')) document.body.classList.remove('modal-fallback-open');
+    };
+  }
   var DB_NAME = 'pottery-manager-web';
   var DB_VERSION = 1;
   var categories = {
