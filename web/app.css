@@ -69,3 +69,44 @@
   .dialog-heading h2{font-family:'DM Sans',sans-serif;font-weight:700}
 }
 @media(min-width:651px) and (max-width:1000px){.main-content{padding:28px 22px}.sidebar{width:205px}}
+
+
+/* Match the native Flutter app's bottom NavigationBar and home cards. */
+.sidebar{display:none!important}
+.app-shell{min-height:calc(100vh - 64px);padding-bottom:88px}
+.main-content{max-width:900px;padding:24px 20px 28px}
+.mobile-nav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));background:#fff;border-top:1px solid var(--line);box-shadow:0 -3px 14px rgba(48,41,35,.07);overflow:visible}
+.mobile-nav button{min-width:0;min-height:56px;border:0;background:transparent;color:#655d56;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 1px;font-size:10px;font-weight:500;white-space:nowrap}
+.mobile-nav button .material-symbols-outlined{font-size:23px;line-height:26px;font-variation-settings:'FILL' 0,'wght' 400}
+.mobile-nav button.active{color:#784832;font-weight:700}
+.mobile-nav button.active .material-symbols-outlined{font-variation-settings:'FILL' 1,'wght' 500}
+.nav-caption{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.page-heading{margin-bottom:20px}
+.page-heading h1{font:500 30px 'DM Sans',sans-serif;letter-spacing:-.5px}
+.native-welcome{padding:20px;background:#f0e5d9;border-radius:18px;margin-bottom:16px}
+.native-welcome h2{font-size:18px;font-weight:600;margin:0 0 9px}
+.native-welcome p{font-size:15px;line-height:1.5;margin:0;color:#4e433b}
+.home-menu{display:grid;grid-template-columns:1fr;gap:12px}
+.home-menu-card{width:100%;min-height:82px;padding:14px 16px;border:1px solid rgba(70,50,35,.08);border-radius:16px;background:#fff;box-shadow:0 1px 3px rgba(40,30,20,.08);display:flex;align-items:center;gap:15px;text-align:left;color:var(--ink)}
+.home-menu-card:active{background:#f8f2ec;transform:scale(.995)}
+.home-menu-icon{font-size:29px;color:#89533f;flex:0 0 32px}
+.home-menu-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.home-menu-copy strong{font-size:15px;font-weight:600}
+.home-menu-copy small{font-size:12px;color:var(--muted);line-height:1.4}
+.home-menu-arrow{font-size:23px;color:#887b70}
+.dashboard{display:block}
+@media(min-width:900px){
+  .app-shell{padding-bottom:92px}
+  .main-content{padding-top:32px}
+  .home-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mobile-nav{left:50%;right:auto;transform:translateX(-50%);width:min(720px,calc(100% - 32px));border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}
+}
+@media(max-width:650px){
+  .app-shell{min-height:calc(100vh - 58px);padding-bottom:82px}
+  .main-content{padding:20px 16px 24px}
+  .mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr));}
+  .mobile-nav button{font-size:9px;min-height:54px}
+  .mobile-nav button .material-symbols-outlined{font-size:22px}
+  .page-heading{margin-bottom:18px}
+  .page-heading h1{font-size:26px}
+}
