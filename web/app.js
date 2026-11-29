@@ -71,10 +71,10 @@
     renderNav();
     var isStudio=tab==='studio', cfg=categories[tab];
     $('dashboard').hidden=!isStudio;$('records-view').hidden=isStudio;
-    $('eyebrow').textContent=isStudio?'YOUR WORKSPACE':'STUDIO / '+cfg.label.toUpperCase();
     $('page-title').textContent=isStudio?'Studio':cfg.label;
     $('page-description').textContent=isStudio?'Your pottery workspace':cfg.description;
-    $('add-button').innerHTML='<span>＋</span> '+(isStudio?'Add a record':'Add '+cfg.singular);
+    $('add-button').hidden=isStudio;
+    if(!isStudio) $('add-button').innerHTML='<span>＋</span> Add '+cfg.singular;
     if(isStudio) renderDashboard(); else renderRecords();
   }
   function renderDashboard() {
