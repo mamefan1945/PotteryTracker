@@ -17,11 +17,11 @@
   var DB_NAME = 'pottery-manager-web';
   var DB_VERSION = 1;
   var categories = {
-    piece: {label:'Pieces', singular:'piece', icon:'spa', description:'Track your work from the first forming stage through finished pieces.', stages:['In Progress','Drying','Bisque Fired','Glazed','Finished']},
-    material: {label:'Materials', singular:'material', icon:'palette', description:'Keep track of clay bodies, glazes, tools, and studio supplies.', stages:['In Stock','Low Stock','Out of Stock']},
-    firing: {label:'Firings', singular:'firing', icon:'local_fire_department', description:'Record kiln firings, temperatures, cones, and results.', stages:['Planned','Loading','Firing','Cooling','Complete']},
-    sale: {label:'For Sale', singular:'sale listing', icon:'storefront', description:'Manage finished work and prepare marketplace listing drafts.', stages:['Draft','Listed','Reserved','Sold']},
-    journal: {label:'Journal', singular:'journal entry', icon:'menu_book', description:'Capture studio notes, experiments, ideas, and observations.', stages:['Note','Experiment','Idea']}
+    piece: {label:'Pieces', singular:'piece', icon:'spa', description:'Track your work from the first forming stage through finished pieces.', stages:['Wet','Leather hard','Bone dry','Bisque fired','Glazed','Finished'], nameLabel:'Piece name', detailLabel:'Clay body (optional)', stageLabel:'Current stage', notesLabel:'Notes (optional)'},
+    material: {label:'Materials', singular:'material', icon:'palette', description:'Keep track of clay bodies, glazes, tools, and studio supplies.', stages:['Clay body','Glaze','Ingredient','Other'], nameLabel:'Material name', detailLabel:'Type or quantity (optional)', stageLabel:'Material category', notesLabel:'Notes (optional)'},
+    firing: {label:'Firings', singular:'firing', icon:'local_fire_department', description:'Record kiln firings, temperatures, cones, and results.', stages:['Bisque','Glaze firing','Other'], nameLabel:'Firing name / load', detailLabel:'Kiln (optional)', stageLabel:'Firing type', notesLabel:'Notes (optional)'},
+    sale: {label:'For Sale', singular:'sale listing', icon:'storefront', description:'Manage finished work and prepare marketplace listing drafts.', stages:['Draft','Ready to list','Listed','Sold'], nameLabel:'Item name', detailLabel:'Asking price (e.g. 48.00 USD)', stageLabel:'Sale status', notesLabel:'Description, dimensions, materials, care and shipping details'},
+    journal: {label:'Journal', singular:'journal entry', icon:'menu_book', description:'Capture studio notes, experiments, ideas, and observations.', stages:['Observation','Experiment','Glaze test','Idea','General note'], nameLabel:'Entry title', detailLabel:'Project or topic (optional)', stageLabel:'Entry type', notesLabel:'Journal entry'}
   };
   var tab = 'studio', records = [], links = [], editingId = null, photoData = [], db = null, toastTimer = null;
   function $(id) { return document.getElementById(id); }
@@ -105,7 +105,7 @@
     editingId=id;$('record-form').dataset.category=r.category;photoData=(r.photos||[]).slice();
     $('record-dialog-title').textContent='Edit '+categories[r.category].singular;
     $('record-title').value=r.title;$('record-detail').value=r.detail||'';$('record-notes').value=r.notes||'';
-    $('detail-label').textContent=r.category==='sale'?'Price':r.category==='firing'?'Cone / temperature':'Details';
+    $('record-name-label').textContent=categories[r.category].nameLabel;$('detail-label').textContent=categories[r.category].detailLabel;$('stage-label').textContent=categories[r.category].stageLabel;$('notes-label').textContent=categories[r.category].notesLabel;
     $('stage-field').hidden=false;
     fillStages(r.category,r.stage);
     $('record-photos').value='';renderPhotoPreview();renderLinkOptions(r.category,id,linkedIds(id));
@@ -124,7 +124,7 @@
   }
   function addRecord(category) {
     editingId=null;photoData=[];$('record-dialog-title').textContent='Add '+categories[category].singular;
-    $('record-form').dataset.category=category;$('record-form').reset();$('detail-label').textContent=category==='sale'?'Price':category==='firing'?'Cone / temperature':'Details';
+    $('record-form').dataset.category=category;$('record-form').reset();$('record-name-label').textContent=categories[category].nameLabel;$('detail-label').textContent=categories[category].detailLabel;$('stage-label').textContent=categories[category].stageLabel;$('notes-label').textContent=categories[category].notesLabel;
     fillStages(category,'');$('stage-field').hidden=false;renderPhotoPreview();renderLinkOptions(category,null,[]);
     $('record-form').querySelector('.primary-button[type="submit"]').textContent='Save record';
     $('record-dialog').showModal();
