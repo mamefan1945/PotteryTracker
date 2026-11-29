@@ -1,6 +1,6 @@
 'use strict';
 var CACHE_NAME = 'pottery-manager-shell-v1';
-var SHELL = ['./','./index.html','./app.css','./app.js','./manifest.webmanifest','../assets/branding/app_icon.png'];
+var SHELL = ['./','./index.html','./app.css','./app.js','./manifest.webmanifest','./app-icon.svg'];
 self.addEventListener('install',function(event){
   event.waitUntil(caches.open(CACHE_NAME).then(function(cache){return cache.addAll(SHELL);}).then(function(){return self.skipWaiting();}));
 });
