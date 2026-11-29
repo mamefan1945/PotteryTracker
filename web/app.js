@@ -73,7 +73,7 @@
     $('dashboard').hidden=!isStudio;$('records-view').hidden=isStudio;
     $('page-title').textContent=isStudio?'Studio':cfg.label;
     $('page-description').textContent=isStudio?'Your pottery workspace':cfg.description;
-    $('add-button').hidden=isStudio;
+    $('add-button').hidden=isStudio||count(tab)===0;
     if(!isStudio) $('add-button').innerHTML='<span>＋</span> Add '+cfg.singular;
     if(isStudio) renderDashboard(); else renderRecords();
   }
@@ -98,7 +98,7 @@
   function renderRecords() {
     var query=$('search-input').value.toLowerCase(), list=records.filter(function(r){return r.category===tab&&[r.title,r.detail,r.stage,r.notes].join(' ').toLowerCase().indexOf(query)!==-1;});
     $('result-count').textContent=list.length+' '+(list.length===1?'record':'records');
-    $('record-list').innerHTML=list.length?list.map(card).join(''):'<div class="empty-state"><span class="empty-icon material-symbols-outlined">'+categories[tab].icon+'</span><h3>No '+categories[tab].label.toLowerCase()+' yet</h3><p>Start by adding your first '+categories[tab].singular+'.</p><button class="primary-button" data-action="add-current">＋ Add '+categories[tab].singular+'</button></div>';
+    $('record-list').innerHTML=list.length?list.map(card).join(''):'<div class="empty-state"><span class="empty-icon material-symbols-outlined">'+categories[tab].icon+'</span><h3>No '+categories[tab].label.toLowerCase()+' yet</h3><p>Tap add to create your first '+categories[tab].singular+'.</p><button class="primary-button" data-action="add-current">＋ Add '+categories[tab].singular+'</button></div>';
   }
   function openRecord(id) {
     var r=records.filter(function(x){return x.id===id;})[0];if(!r)return;
